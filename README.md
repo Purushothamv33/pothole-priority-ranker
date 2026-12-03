@@ -1,3 +1,4 @@
+<img width="1950" height="750" alt="dashboard" src="https://github.com/user-attachments/assets/609527d6-a971-410c-b557-5b6865029c2a" />
 [ranked_potholes.csv](https://github.com/user-attachments/files/35822522/ranked_potholes.csv)
 # Pothole Priority Ranker
 
