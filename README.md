@@ -1,0 +1,23 @@
+# Pothole Priority Ranker
+
+Which pothole should be repaired first? This project scores complaints from 0 to 100.
+
+**The data is synthetic**, generated for demonstration. It is not real civic data.
+
+## Scoring
+| Factor | Weight |
+|---|---|
+| Severity (1-5) | 40 |
+| Days open (capped at 120) | 25 |
+| Daily vehicles (capped at 20,000) | 25 |
+| Near school or hospital | 10 |
+
+High is above 65, Medium is above 40, otherwise Low. The weights are assumptions you can change in `main.py`.
+
+## Run
+    pip install -r requirements.txt
+    python generate_data.py
+    python main.py
+
+Results are saved in `output/`: a ranked CSV and `dashboard.png`.
+<img width="1950" height="750" alt="dashboard" src="https://github.com/user-attachments/assets/0341930d-4c3e-46e3-9d7f-91bff36b89ca" />
