@@ -1,0 +1,51 @@
+"""Rank pothole complaints by repair priority."""
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
+BASE = Path(__file__).parent
+OUT = BASE / "output"
+WEIGHTS = {"severity": 40, "days_open": 25, "daily_vehicles": 25, "near_school_or_hospital": 10}
+LIMITS = {"severity": (1, 5), "days_open": (0, 120), "daily_vehicles": (0, 20000),
+          "near_school_or_hospital": (0, 1)}
+
+
+def score(df):
+    """Add a 0-100 priority score and a label."""
+    missing = set(WEIGHTS) - set(df.columns)
+    if missing:
+        raise ValueError(f"Missing columns: {sorted(missing)}")
+    df = df.dropna(subset=list(WEIGHTS)).copy()
+    total = 0
+    for col, weight in WEIGHTS.items():
+        low, high = LIMITS[col]
+        total += ((df[col] - low) / (high - low)).clip(0, 1) * weight
+    df["priority_score"] = total.round(1)
+    df["priority"] = pd.cut(df["priority_score"], [-1, 40, 65, 100], labels=["Low", "Medium", "High"])
+    return df.sort_values("priority_score", ascending=False)
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    ranked = score(pd.read_csv(BASE / "potholes.csv"))
+    ranked.to_csv(OUT / "ranked_potholes.csv", index=False)
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(13, 5))
+    top = ranked.head(10).iloc[::-1]
+    left.barh(top["complaint_id"] + " " + top["area"], top["priority_score"], color="#c0392b")
+    left.set(title="Top 10 repairs", xlabel="Priority score")
+    colors = ranked["priority"].map({"Low": "#2ecc71", "Medium": "#f39c12", "High": "#c0392b"}).astype(str)
+    right.scatter(ranked["longitude"], ranked["latitude"], c=colors, s=35)
+    right.set(title="Complaint locations (red = high)", xlabel="Longitude", ylabel="Latitude")
+    fig.tight_layout()
+    fig.savefig(OUT / "dashboard.png", dpi=150)
+
+    print(ranked.head(10)[["complaint_id", "area", "priority_score", "priority"]].to_string(index=False))
+    print("\n", ranked["priority"].value_counts().to_string())
+
+
+if __name__ == "__main__":
+    main()
